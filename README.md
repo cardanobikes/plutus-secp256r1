@@ -17,6 +17,7 @@ Measured with the `uplc-judge` from Ryun1's improve.blue challenges (pinned PV11
 |---|---|---|---|
 | **P-256 ECDSA in a script** (this repo) | **~0.744 ADA** | 3.20B (32% of the transaction limit) | 8.89M (**54%** of the transaction limit) |
 | P-256 ECDSA in plain Aiken v1.1.21 (`onchain/aiken`) | ~0.918 ADA | 4.06B (41%) | 10.84M (**66%**) |
+| P-256 ECDSA in plain Aiken with inversion hints ([cardano-passkey-wallet](https://github.com/cardanochest/cardano-passkey-wallet)) | ~0.724 ADA | 3.25B (33%) | 8.49M (**51%**) |
 | `verifyEcdsaSecp256k1Signature` builtin | ~0.0032 ADA | 43.3M | 1,710 |
 | `verifyEd25519Signature` builtin | ~0.0040 ADA | 53.7M | 1,710 |
 
@@ -37,6 +38,8 @@ The on-chain program follows EIP-7951's checks:
 It isn't heavily optimized. A tuned version might halve the cost, which is still about 100 times a builtin.
 
 **Aiken version.** `onchain/aiken/lib/p256.ak` is the same algorithm written the way an Aiken developer would today. It passes the same 48 cases. It costs about 23% more than the hand-written UPLC (0.918 vs 0.744 ADA; 10.8M memory, a 2,906-byte script). The likely causes (not separately measured): Aiken v1.1.21 doesn't expose `expModInteger`, so both inversions are square-and-multiply loops, and the ladder passes 11 arguments on each of its 256 iterations. Either way a single passkey check uses about two-thirds of a transaction's memory.
+
+**Inversion hints and a complete wallet.** [cardano-passkey-wallet](https://github.com/cardanochest/cardano-passkey-wallet) passes the two inverses (s⁻¹ mod n and the affine point G + Q) in as hints and checks each with one multiplication. That brings plain Aiken to 0.724 ADA on the same 48 cases, below the hand-written UPLC, which is about the floor for checking P-256 in a script today. The repository wraps it in a passkey-controlled script wallet: a full WebAuthn check (challenge bound to the transaction, user verification) that runs once per transaction, at 0.732 ADA and 52% of a transaction's memory per spend. With the proposed builtin, that spend's execution would be roughly 0.01 ADA.
 
 ## Other chains
 

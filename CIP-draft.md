@@ -14,7 +14,7 @@ License: CC-BY-4.0
 
 ## Abstract
 
-This CIP adds one builtin to Plutus Core: `verifyEcdsaSecp256r1Signature`, ECDSA signature verification over the NIST P-256 curve (secp256r1). P-256 is the curve used by passkeys (WebAuthn/FIDO2), Apple's Secure Enclave, Android Keystore, hardware security keys such as YubiKeys, TPMs, and most cloud key-management services. With this builtin, a Cardano script can accept a signature from a phone's Face ID or fingerprint prompt directly. Today, checking one P-256 signature in a script costs about 0.74 ADA and over half of a transaction's memory budget.
+This CIP adds one builtin to Plutus Core: `verifyEcdsaSecp256r1Signature`, ECDSA signature verification over the NIST P-256 curve (secp256r1). P-256 is the curve used by passkeys (WebAuthn/FIDO2), Apple's Secure Enclave, Android Keystore, hardware security keys such as YubiKeys, TPMs, and most cloud key-management services. With this builtin, a Cardano script can accept a signature from a phone's Face ID or fingerprint prompt directly. Today, checking one P-256 signature in a script costs about 0.74 ADA and over half of a transaction's memory budget, or 0.35 ADA and a quarter of it with every shortcut a script can take.
 
 ## Motivation: why is this CIP necessary?
 
@@ -38,7 +38,7 @@ We implemented P-256 ECDSA verification in hand-written UPLC (Jacobian coordinat
 | `verifyEcdsaSecp256k1Signature` builtin, for comparison | ~0.0032 ADA | 43.3M | 1,710 |
 | `verifyEd25519Signature` builtin, for comparison | ~0.0040 ADA | 53.7M | 1,710 |
 
-A tuned script might roughly halve the in-script cost. It would still be about 100 times the cost of a builtin and would take a large share of the transaction budget. That leaves little room for the rest of a wallet's logic, and no room for checking two signatures, for example the user's passkey plus a guardian's.
+A tuned script roughly halves the in-script cost. [cardano-passkey-wallet](https://github.com/cardanochest/cardano-passkey-wallet) passes every inversion in as a hint and uses the half-size scalars of Antipa et al. ("Accelerated verification of ECDSA signatures", SAC 2005). It reaches ~0.353 ADA, 1.57B CPU and 4.17M memory (25% of the transaction limit), in plain Aiken. That is still about 100 times the cost of a builtin, and a quarter of the transaction's memory. It leaves little room for the rest of a wallet's logic, and checking two signatures, for example the user's passkey plus a guardian's, would take half.
 
 ### Other chains have added it
 

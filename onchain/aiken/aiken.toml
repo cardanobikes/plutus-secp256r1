@@ -1,0 +1,6 @@
+name = "cardanochest/plutus-secp256r1"
+version = "0.0.0"
+compiler = "v1.1.21"
+plutus = "v3"
+license = "Apache-2.0"
+description = "P-256 ECDSA (passkey) signature check in plain Aiken: the baseline a developer would write today"

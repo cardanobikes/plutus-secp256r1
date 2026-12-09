@@ -16,6 +16,7 @@ Measured with the `uplc-judge` from Ryun1's improve.blue challenges (pinned PV11
 | | Execution fee | CPU | Memory |
 |---|---|---|---|
 | **P-256 ECDSA in a script** (this repo) | **~0.744 ADA** | 3.20B (32% of the transaction limit) | 8.89M (**54%** of the transaction limit) |
+| P-256 ECDSA in plain Aiken v1.1.21 (`onchain/aiken`) | ~0.918 ADA | 4.06B (41%) | 10.84M (**66%**) |
 | `verifyEcdsaSecp256k1Signature` builtin | ~0.0032 ADA | 43.3M | 1,710 |
 | `verifyEd25519Signature` builtin | ~0.0040 ADA | 53.7M | 1,710 |
 
@@ -34,6 +35,8 @@ The on-chain program follows EIP-7951's checks:
 - r ≡ x(R′) mod n.
 
 It isn't heavily optimized. A tuned version might halve the cost, which is still about 100 times a builtin.
+
+**Aiken version.** `onchain/aiken/lib/p256.ak` is the same algorithm written the way an Aiken developer would today. It passes the same 48 cases. It costs about 23% more than the hand-written UPLC (0.918 vs 0.744 ADA; 10.8M memory, a 2,906-byte script). The likely causes (not separately measured): Aiken v1.1.21 doesn't expose `expModInteger`, so both inversions are square-and-multiply loops, and the ladder passes 11 arguments on each of its 256 iterations. Either way a single passkey check uses about two-thirds of a transaction's memory.
 
 ## Other chains
 
@@ -59,6 +62,18 @@ python3 tests/mkcases.py
 python3 onchain/gen.py
 ```
 
+For the Aiken version (Aiken v1.1.21):
+
+```
+cd onchain/aiken
+```
+```
+aiken export --module p256 --name verify --trace-level silent > p256.json
+```
+```
+uplc-judge import p256.json --out p256_aiken.flat.hex
+```
+
 To measure, build `uplc-judge` from https://github.com/Ryun1/improve.blue (`challenges/plutus-slh-dsa/judge`), then:
 
 ```
@@ -81,7 +96,7 @@ The verifier's arguments are `pk` (64 bytes, x‖y), `hash` (32 bytes) and `sig`
 - **SIMD-0075** (Orion and Jstnw of Bunkr, Dean of Web3 Builders Alliance): Solana's secp256r1 precompile.
 - **SIP-031:** Stacks Clarity 4, which adds secp256r1 verification.
 - **ACP-204** (Santiago Cammi, Arran Schlosberg): Avalanche's secp256r1 precompile.
-- **CIP-0049:** ECDSA and Schnorr secp256k1 builtins, whose interface this proposal mirrors. **CIP-0109:** `expModInteger`, used for inversion in the baseline. **CIP-0122/0123** (Koz Ross): `readBit`, used for the scalar bits.
+- **CIP-0049:** ECDSA and Schnorr secp256k1 builtins, whose interface this proposal mirrors. **CIP-0109:** `expModInteger`, used for inversion in the UPLC baseline. **Aiken** (aiken-lang), for the Aiken version. **CIP-0122/0123** (Koz Ross): `readBit`, used for the scalar bits.
 - **NIST** (FIPS 186-5, SP 800-186), the **W3C WebAuthn** and **FIDO2** specifications, and **Wycheproof** (Google), for the proposed conformance tests.
 - **pycryptodome:** key generation and signing for the test vectors.
 - **Ryun1:** improve.blue, its `uplc-judge` and the pinned cost model used for every measurement: https://github.com/Ryun1/improve.blue

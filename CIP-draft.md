@@ -4,10 +4,10 @@ Title: secp256r1 (P-256) ECDSA signature verification builtin for Plutus Core
 Category: Plutus
 Status: Proposed
 Authors:
-    - cardanochest (BIKES stake pool)
+    - cardanobikes (BIKES stake pool)
 Implementors: []
 Discussions:
-    - https://github.com/cardanochest/plutus-secp256r1
+    - https://github.com/cardanobikes/plutus-secp256r1
 Created: 2026-12-09
 License: CC-BY-4.0
 ---
@@ -38,7 +38,7 @@ We implemented P-256 ECDSA verification in hand-written UPLC (Jacobian coordinat
 | `verifyEcdsaSecp256k1Signature` builtin, for comparison | ~0.0032 ADA | 43.3M | 1,710 |
 | `verifyEd25519Signature` builtin, for comparison | ~0.0040 ADA | 53.7M | 1,710 |
 
-A tuned script roughly halves the in-script cost. [cardano-passkey-wallet](https://github.com/cardanochest/cardano-passkey-wallet) passes every inversion in as a hint and uses the half-size scalars of Antipa et al. ("Accelerated verification of ECDSA signatures", SAC 2005). It reaches ~0.353 ADA, 1.57B CPU and 4.17M memory (25% of the transaction limit), in plain Aiken. That is still about 100 times the cost of a builtin, and a quarter of the transaction's memory. It leaves little room for the rest of a wallet's logic, and checking two signatures, for example the user's passkey plus a guardian's, would take half.
+A tuned script roughly halves the in-script cost. [cardano-passkey-wallet](https://github.com/cardanobikes/cardano-passkey-wallet) passes every inversion in as a hint and uses the half-size scalars of Antipa et al. ("Accelerated verification of ECDSA signatures", SAC 2005). It reaches ~0.353 ADA, 1.57B CPU and 4.17M memory (25% of the transaction limit), in plain Aiken. That is still about 100 times the cost of a builtin, and a quarter of the transaction's memory. It leaves little room for the rest of a wallet's logic, and checking two signatures, for example the user's passkey plus a guardian's, would take half.
 
 ### Other chains have added it
 

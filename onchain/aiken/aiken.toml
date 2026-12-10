@@ -1,4 +1,4 @@
-name = "cardanochest/plutus-secp256r1"
+name = "cardanobikes/plutus-secp256r1"
 version = "0.0.0"
 compiler = "v1.1.21"
 plutus = "v3"
